@@ -7,7 +7,8 @@ $portableVersion = '1.4.1.1032'
 $portableUrl = "https://www.voidtools.com/Everything-$portableVersion.x64.zip"
 $portableSha256 = '698df475ec44e638f66f1b6a32d28fea613cec78d3b6310e6abe53431eeb940c'
 # The upstream SDK URL is unversioned. Keep a verified snapshot for reproducible CI.
-$sdkDllSha256 = '81B5BE18126ACD2C2B913F8F4A821E476B18393CDD3DEBD03387C50AFD8DB88F'
+# This hash belongs to the DLL checked in at third_party/everything/Everything64.dll.
+$sdkDllSha256 = 'C7AB8B47F7DD4C41AA735F4BA40B35AD5460A86FA7ABE0C94383F12BCE33BFB6'
 
 $portableArchive = Join-Path $tempRoot 'everything-portable.zip'
 $portableDirectory = Join-Path $tempRoot 'portable'
@@ -31,7 +32,7 @@ if (-not (Test-Path -LiteralPath $sdkDll -PathType Leaf)) {
 }
 $actualSdkDllSha256 = (Get-FileHash -LiteralPath $sdkDll -Algorithm SHA256).Hash.ToUpperInvariant()
 if ($actualSdkDllSha256 -ne $sdkDllSha256) {
-    throw "Everything SDK DLL checksum mismatch. Expected $sdkDllSha256, got $actualSdkDllSha256"
+    throw "Pinned Everything SDK DLL checksum mismatch for '$sdkDll'. Expected $sdkDllSha256, got $actualSdkDllSha256"
 }
 
 $runtimeDirectory = Join-Path $projectRoot 'runtime'

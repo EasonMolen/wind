@@ -2,6 +2,7 @@
 *.exe
 *.exe~
 *.dll
+!third_party/everything/Everything64.dll
 *.so
 *.dylib
 *.test

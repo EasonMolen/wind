@@ -6,6 +6,7 @@ import (
 )
 
 func TestCategoryEverythingSearch(t *testing.T) {
+	requireEverythingIntegration(t)
 	client := NewEverythingService(20)
 
 	// 测试搜索一个常见的关键字，例如 ".go" 或某个文件夹名

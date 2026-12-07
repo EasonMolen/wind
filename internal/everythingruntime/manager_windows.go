@@ -43,6 +43,10 @@ func DefaultExecutablePath() string {
 // copy is preferred to the bundled portable copy. The context controls whether
 // launch may begin; canceling it must not stop the background process.
 func (m *Manager) Start(ctx context.Context) error {
+	return m.start(ctx, installedExecutablePath)
+}
+
+func (m *Manager) start(ctx context.Context, findInstalled func() string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -52,7 +56,8 @@ func (m *Manager) Start(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	candidates := []string{installedExecutablePath(), m.executablePath}
+	candidates := []string{findInstalled(), m.executablePath}
+	var missingPaths []string
 	var startErrors []error
 	seen := make(map[string]struct{}, len(candidates))
 	for _, executable := range candidates {
@@ -66,8 +71,12 @@ func (m *Manager) Start(ctx context.Context) error {
 		seen[key] = struct{}{}
 
 		info, err := os.Stat(executable)
-		if err != nil || info.IsDir() {
-			startErrors = append(startErrors, fmt.Errorf("Everything executable not found: %s", executable))
+		if errors.Is(err, os.ErrNotExist) || (err == nil && info.IsDir()) {
+			missingPaths = append(missingPaths, executable)
+			continue
+		}
+		if err != nil {
+			startErrors = append(startErrors, fmt.Errorf("check Everything executable %s: %w", executable, err))
 			continue
 		}
 
@@ -90,10 +99,13 @@ func (m *Manager) Start(ctx context.Context) error {
 		return nil
 	}
 
-	if len(startErrors) == 0 {
-		return ErrRuntimeNotFound
+	if len(startErrors) > 0 {
+		return errors.Join(startErrors...)
 	}
-	return errors.Join(startErrors...)
+	if len(missingPaths) > 0 {
+		return fmt.Errorf("%w: %s", ErrRuntimeNotFound, strings.Join(missingPaths, ", "))
+	}
+	return ErrRuntimeNotFound
 }
 
 func installedExecutablePath() string {

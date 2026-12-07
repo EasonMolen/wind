@@ -2,10 +2,19 @@ package search
 
 import (
 	"fmt"
+	"os"
 	"testing"
 )
 
+func requireEverythingIntegration(t *testing.T) {
+	t.Helper()
+	if os.Getenv("NEWWIND_TEST_EVERYTHING") != "1" {
+		t.Skip("requires a running Everything instance; set NEWWIND_TEST_EVERYTHING=1 to enable")
+	}
+}
+
 func TestEverythingSearch(t *testing.T) {
+	requireEverythingIntegration(t)
 	client := NewEverythingService(10)
 
 	// 测试搜索一个常见的关键字，例如 ".go" 或某个文件夹名

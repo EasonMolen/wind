@@ -20,6 +20,16 @@ Word、Excel、PowerPoint）的安装入口，以及微软商店应用的可启�
 运行时 `Everything64.dll` 必须和 `NewWind.exe` 位于同一目录。它仅是
 SDK 的 IPC 客户端；实际搜索还需要一个正在后台运行的 Everything 进程。
 
+默认的 `go test ./...` 无需启动 Everything。若要验证真实的 IPC 查询，请先启动 Everything
+并等待索引就绪，然后在项目根目录运行：
+
+```powershell
+$env:PATH = "$PWD;$env:PATH"
+$env:NEWWIND_TEST_EVERYTHING = '1'
+go test -count=1 ./internal/search
+Remove-Item Env:NEWWIND_TEST_EVERYTHING
+```
+
 ## 便携版发布
 
 1. 从 voidtools 下载官方 x64 portable Everything 包，审阅其再分发许可。
